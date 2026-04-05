@@ -1,0 +1,34 @@
+name: Matrix Build with Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:  # lets you manually run it from GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: [linux, macos, windows]
+
+    steps:
+      # Step with the required identifier
+      - name: matrix-251c75d
+        run: |
+          echo "MATRIX VARIANT: ${{ matrix.variant }}"
+          echo "Job running on ubuntu-latest for variant:${{ matrix.variant }}"
+
+      # Generate a unique build artifact (text file)
+      - name: Generate build artifact
+        run: |
+          mkdir -p artifacts
+          echo "Build log for variant: ${{ matrix.variant }}" > artifacts/output-${{ matrix.variant }}.txt
+          echo "Time of build: $(date)" >> artifacts/output-${{ matrix.variant }}.txt
+
+      # Upload the artifact with the required prefix
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-251c75d-${{ matrix.variant }}
+          path: artifacts/
